@@ -6,7 +6,11 @@ async function ScanWebsite(params) {
 const driverr = await new Builder().forBrowser("chrome").build();
 
 try{
-    await driverr.get("file:///Users/apple/Digital-Accessibility-Auditor/backend/Example.html");
+    const path = require("path");
+const { pathToFileURL } = require("url");
+
+const filePath = path.join(__dirname, "Example.html");
+await driverr.get(pathToFileURL(filePath).href);
 
     const title = await driverr.getTitle();
 
