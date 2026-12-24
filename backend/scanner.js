@@ -1,45 +1,62 @@
-const {Builder} = require("selenium-webdriver");
 
-async function ScanWebsite(params) {
-    
+const { Builder, By } = require("selenium-webdriver");
 
-const driverr = await new Builder().forBrowser("chrome").build();
+async function ScanWebsite() {
+    const driver = await new Builder().forBrowser("chrome").build();
 
-try{
-    await driverr.get("file:///Users/apple/Digital-Accessibility-Auditor/backend/Example.html");
+    try {
+        const filePath = require("path").join(__dirname, "Example.html");
+        const { pathToFileURL } = require("url");
 
-    const title = await driverr.getTitle();
+        await driver.get(pathToFileURL(filePath).href);
 
-    console.log("Title Of Website : ", title);
+        const title = await driver.getTitle();
 
-    const headings = await driverr.findElements({css: "h1, h2, h3, h4, h5, h6"});
+        // Headings
+        const headings = [];
+        const headingElements = await driver.findElements(
+            By.css("h1, h2, h3, h4, h5, h6")
+        );
 
-    console.log("Headings of Website : ");
-    for (const heading of headings) {
-        const headingText = await heading.getText();
-        console.log(headingText);
+        for (const heading of headingElements) {
+            headings.push({
+                tag: await heading.getTagName(),
+                text: (await heading.getText()) || ""
+            });
+        }
+
+        // Links
+        const links = [];
+        const linkElements = await driver.findElements(By.css("a"));
+
+        for (const link of linkElements) {
+            links.push({
+                text: (await link.getText()) || "",
+                href: (await link.getAttribute("href")) || ""
+            });
+        }
+
+        // Images
+        const images = [];
+        const imageElements = await driver.findElements(By.css("img"));
+
+        for (const image of imageElements) {
+            images.push({
+                alt: (await image.getAttribute("alt")) || "",
+                src: (await image.getAttribute("src")) || ""
+            });
+        }
+
+        return {
+            title: title,
+            headings: headings,
+            links: links,
+            images: images
+        };
+
+    } finally {
+        await driver.quit();
     }
-
-    const links = await driverr.findElements({css: "a"});
-
-    console.log("Links of Website : ");
-    for (const link of links) {
-        const linkText = await link.getText();
-        const linkHref = await link.getAttribute("href");
-        console.log(`Link Text: ${linkText}, Link Href: ${linkHref}`);
-    }
-    const images = await driverr.findElements({css: "img"});
-
-    console.log("Images of Website : ");
-    for (const image of images) {
-        const imageSrc = await image.getAttribute("src");
-        const imageAlt = await image.getAttribute("alt");
-        console.log(`Image Src: ${imageSrc}, Image Alt: ${imageAlt}`);
-    }   
-
 }
-finally{
-    await driverr.quit();
-}
-}
-ScanWebsite();
+
+module.exports = ScanWebsite;
