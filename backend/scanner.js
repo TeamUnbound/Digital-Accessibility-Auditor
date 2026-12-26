@@ -1,24 +1,29 @@
-const {Builder} = require("selenium-webdriver");
-
-async function ScanWebsite(params) {
-    
-
-const driverr = await new Builder().forBrowser("chrome").build();
-
-try{
-    const path = require("path");
+const { Builder } = require("selenium-webdriver");
+const path = require("path");
 const { pathToFileURL } = require("url");
 
-const filePath = path.join(__dirname, "Example.html");
-await driverr.get(pathToFileURL(filePath).href);
+async function ScanWebsite() {
+    const driver = await new Builder().forBrowser("chrome").build();
 
-    const title = await driverr.getTitle();
+    try {
+        const filePath = path.join(__dirname, "Example.html");
 
-    console.log("Title Of Website : ", title);
+        await driver.get(pathToFileURL(filePath).href);
 
+        const title = await driver.getTitle();
+
+        console.log("Title Of Website:", title);
+
+        return {
+            success: true,
+            title: title
+        };
+    } catch (error) {
+        console.error("Scanner Error:", error.message);
+        throw error;
+    } finally {
+        await driver.quit();
+    }
 }
-finally{
-    await driverr.quit();
-}
-}
-ScanWebsite();
+
+module.exports = ScanWebsite;
