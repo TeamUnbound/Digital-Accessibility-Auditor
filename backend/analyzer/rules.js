@@ -17,6 +17,13 @@ const rules = [
     description: "The link is missing",
     element: "link"
   },
+  {
+    rule_Id: "Form-001",
+    severity: "high",
+    description: "The form is missing and associated with higher risk",
+    element: "input"
+  },
+  
 ];
 
 module.exports = rules;
