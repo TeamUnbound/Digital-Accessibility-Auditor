@@ -28,8 +28,8 @@ function checkHeadings(heading) {
   );
 
   const hasH1 = heading.some(
-    heading => heading.tag.toLowerCase() === 'h1'
-  );
+    heading => (heading.tag || "").toLowerCase() === "h1"
+);
 
   
   if(!hasH1) {
@@ -46,25 +46,34 @@ function checkHeadings(heading) {
   return findings;
 }
 
-function checkLinks(Link) {
-  const findings = [];
-  const linkRule = rules.find(
-    rule => rule.rule_Id === "Link-001"
-  );
 
-  for(const link of Link) {
-    if(!link.text || link.text.trim() === "") {
-      const finding = createFinding(
-        linkRule.rule_Id,
-        linkRule.severity,
-        linkRule.description,
-        link.href
+  function checkLinks(Link) {
+      const findings = [];
+      const linkRule = rules.find(
+          rule => rule.rule_Id === "Link-001"
       );
-      findings.push(finding);
-    }
+
+      for (const link of Link) {
+          const hasAccessibleName =
+              link.text.trim() !== "" ||
+              link.ariaLabel.trim() !== "" ||
+              link.title.trim() !== "";
+
+          if (!hasAccessibleName) {
+              const finding = createFinding(
+                  linkRule.rule_Id,
+                  linkRule.severity,
+                  linkRule.description,
+                  link.href
+              );
+
+              findings.push(finding);
+          }
+      }
+
+      return findings;
   }
-  return findings;
-}
+
 
 function analyzeWebsite(data) {
   const imageFindings = checkImages(data.images);
