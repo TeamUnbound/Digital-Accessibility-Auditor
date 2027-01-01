@@ -46,11 +46,67 @@ async function ScanWebsite(url){
             });
         }
 
+        // Form Controls
+        const formControls = [];
+        const formElements = await driverr.findElements(
+            By.css("input, select, textarea, button")
+        );
+
+        for (const element of formElements) {
+            const id = await element.getAttribute("id");
+
+            let label = "";
+
+            if (id) {
+                const labels = await driverr.findElements(
+                    By.css(`label[for="${id}"]`)
+                );
+
+                if (labels.length > 0) {
+                    label = await labels[0].getText();
+                }
+            }
+
+            const tag = await element.getTagName();
+
+            if (tag === "button") {
+                label = await element.getText();
+            }
+
+            formControls.push({
+                tag: await element.getTagName(),
+                type: await element.getAttribute("type") || "",
+                id: id || "",
+                name: await element.getAttribute("name") || "",
+                label
+            });
+        }
+
+        // Color Extraction
+        const colorElements = [];
+        const elements = await driverr.findElements(
+            By.css("body, h1, h2, h3, p, a, button, input, select, textarea")
+        );
+
+        for (const element of elements) {
+            const tag = await element.getTagName();
+            colorElements.push({
+                tag: tag,
+                text: await element.getText(),
+                color: await element.getCssValue("color"),
+                backgroundColor: await element.getCssValue("background-color"),
+                ariaLabel: await element.getAttribute("aria-label") || ""
+            });
+        }
+
         return {
             title,
             headings,
             links,
-            images
+            images,
+            formControls,
+            colorElements
+
         };
 
     } finally {

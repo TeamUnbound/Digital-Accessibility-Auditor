@@ -12,6 +12,8 @@ async function runAudit(){
     const findings = await analyzeWebsite(data);
 
     console.log("Website title :", data.title);
+    console.log("Form controls:", data.formControls);
+    console.log("Color elements:", data.colorElements);
     console.log("Final Accessibility findings :", findings); 
 
   }
